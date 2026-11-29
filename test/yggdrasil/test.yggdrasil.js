@@ -55,43 +55,59 @@ for (const { name, expected, linked } of fixtures) {
 }
 
 // ShenOSKernel 43.x emits manifest version 4. Keep the stage-2 builder's
-// compatibility contract explicit: current 43.1 through 43.4 manifests are accepted
-// without a stale-version warning, while unrelated versions still warn.
+// compatibility contract explicit: current 43.1 through 43.7 manifests are accepted
+// without a stale-version warning, unrelated kernel versions only warn, and
+// unknown manifest versions are rejected.
 {
   const source = path.join(root, 'test/yggdrasil/fixtures/fib');
   const compatDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yggdrasil-manifest-'));
   fs.cpSync(source, compatDir, { recursive: true });
   const manifestPath = path.join(compatDir, 'yggdrasil.manifest.txt');
   const base = fs.readFileSync(manifestPath, 'utf8');
-  let manifest43 = base;
-  for (const version of ['43.1', '43.2', '43.3', '43.4']) {
-    manifest43 = base
-      .replace('manifest-version=2', 'manifest-version=4')
-      .replace('kernel-version=42', `kernel-version=${version}`);
-    fs.writeFileSync(manifestPath, manifest43);
-    const compatOut = path.join(outDir, `manifest-${version}.js`);
-    const compat = spawnSync(process.execPath,
-      [path.join(root, 'bin/yggdrasil-build.js'), compatDir, compatOut],
+  const manifestFor = (format, kernel) => base
+    .replace('manifest-version=2', `manifest-version=${format}`)
+    .replace('kernel-version=42', `kernel-version=${kernel}`);
+  const build = (name, text) => {
+    fs.writeFileSync(manifestPath, text);
+    const out = path.join(outDir, `manifest-${name}.js`);
+    const result = spawnSync(process.execPath,
+      [path.join(root, 'bin/yggdrasil-build.js'), compatDir, out],
       { encoding: 'utf8' });
-    if (compat.status !== 0 || compat.stderr || compat.stdout.length === 0) {
-      console.error(`  FAIL - Shen ${version} manifest emitted a compatibility warning or failed: ${JSON.stringify(compat.stderr)}`);
+    return { ...result, built: fs.existsSync(out) };
+  };
+  const supported = [
+    ...['43.1', '43.2', '43.3', '43.4', '43.5', '43.6', '43.7'].map(v => [4, v]),
+    [3, '43.7']
+  ];
+  for (const [format, version] of supported) {
+    const compat = build(`${format}-${version}`, manifestFor(format, version));
+    if (compat.status !== 0 || compat.stderr || !compat.built) {
+      console.error(`  FAIL - Shen ${version} / manifest ${format} emitted a compatibility warning or failed: ${JSON.stringify(compat.stderr)}`);
       failed = true;
     } else {
-      console.log(`  ok - Shen ${version} / manifest 4 accepted without compatibility warnings`);
+      console.log(`  ok - Shen ${version} / manifest ${format} accepted without compatibility warnings`);
     }
   }
 
-  const staleManifest = manifest43.replace('manifest-version=4', 'manifest-version=9').replace('kernel-version=43.4', 'kernel-version=99');
-  fs.writeFileSync(manifestPath, staleManifest);
-  const staleOut = path.join(outDir, 'manifest-stale.js');
-  const stale = spawnSync(process.execPath,
-    [path.join(root, 'bin/yggdrasil-build.js'), compatDir, staleOut],
-    { encoding: 'utf8' });
-  if (!stale.stderr.includes('kernel-version') || !stale.stderr.includes('manifest-version')) {
-    console.error(`  FAIL - unsupported manifest versions did not warn: ${JSON.stringify(stale.stderr)}`);
+  const newer = build('newer-kernel', manifestFor(4, '99'));
+  if (newer.status !== 0 || !newer.stderr.includes('kernel-version') || !newer.built) {
+    console.error(`  FAIL - unknown kernel version should only warn: ${JSON.stringify(newer.stderr)}`);
     failed = true;
   } else {
-    console.log('  ok - unsupported manifest versions still warn');
+    console.log('  ok - unknown kernel version warns and still builds');
+  }
+
+  for (const [name, text] of [
+    ['unknown-format', manifestFor(9, '43.7')],
+    ['missing-format', manifestFor(4, '43.7').replace('manifest-version=4\n', '')]
+  ]) {
+    const rejected = build(name, text);
+    if (rejected.status === 0 || !rejected.stderr.includes('manifest-version') || rejected.built) {
+      console.error(`  FAIL - ${name} manifest was not rejected: ${JSON.stringify(rejected.stderr)}`);
+      failed = true;
+    } else {
+      console.log(`  ok - ${name} manifest rejected`);
+    }
   }
   fs.rmSync(compatDir, { recursive: true, force: true });
 }

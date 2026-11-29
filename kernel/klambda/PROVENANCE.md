@@ -1,17 +1,34 @@
 # Provenance
 
-The runtime kernel is the unmodified community Shen 43.2 release,
-`Shen-Language/shen-sources` tag `shen-43.2` (tag object `7b7563e5`, commit
-`e6947f507ebc`). No port edits are made to KL.
+The runtime kernel is the unmodified community Shen 43.7 release,
+`Shen-Language/shen-sources` tag `shen-43.7` (tag object
+`4112f674b3d22a962324564b512bfcc2f9ee90ae`, commit
+`7b1d1305a4acab575cffda344c6048b14b0e37c7`). No port edits are made to KL.
 
-- Asset: `ShenOSKernel-43.2.tar.gz`, from
-  `https://github.com/Shen-Language/shen-sources/releases/download/shen-43.2/ShenOSKernel-43.2.tar.gz`.
-- SHA-256: `23c71508f0de24785e1f127ea4fab440081904d81c463090bc642ee840417f32`.
+- Asset: `ShenOSKernel-43.7.tar.gz`, from
+  `https://github.com/Shen-Language/shen-sources/releases/download/shen-43.7/ShenOSKernel-43.7.tar.gz`.
+- SHA-256: `55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487`.
 
-Against 43.1 the only definition changes are `*version*`, empty-list guards in
-`shen.by-hypothesis` and `shen.search-user-datatypes` (via the new helpers
-`shen.by-hypothesis-h` and `shen.search-user-datatypes-h`), and renumbered
-generated names. This port patches neither function.
+## Definition changes against 43.4
+
+Ignoring renumbered generated names:
+
+- `dict.kl`: new `shen.dict-index`; `shen.dict->`, `shen.<-dict` and
+  `shen.dict-rm` use it. `lib/overrides.js` replaces the dictionary with a
+  native Map-backed store, so the new bucket mapping is never reached and
+  traversal stays in insertion order.
+- `macros.kl`: `shen.process-let` and `shen.process-assoc` nest all arguments in
+  one pass. The native `macroexpand` calls these unchanged.
+- `init.kl`: `shen.initialise-environment` changes only `*version*`.
+- `stlib.kl`: adds `read-data`, `eval-data` and their four `file.*` helpers;
+  `stlib.initialise-environment`, `-arities`, `-types`, `-sources` and `-final`
+  register them and the S43 export set.
+- `extension-namespaces.kl` and `extension-programmable-pattern-matching.kl`
+  changed (exports/imports/shadow; list patterns inside custom patterns). This
+  port does not boot either extension.
+
+This port overrides none of the changed functions except the three dictionary
+operations above.
 
 `scripts/vendor.js` reproduces this tree and regenerates full-tree
 `kernel/SHA256SUMS` and `kernel/klambda/SHA256SUMS`. The port-added provenance

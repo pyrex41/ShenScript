@@ -1,4 +1,4 @@
-[![Shen Version](https://img.shields.io/badge/shen-43.1-blue.svg)](https://github.com/Shen-Language)
+[![Shen Version](https://img.shields.io/badge/shen-43.7-blue.svg)](https://github.com/Shen-Language)
 [![Build Status](https://travis-ci.org/rkoeninger/ShenScript.svg?branch=master)](https://travis-ci.org/rkoeninger/ShenScript)
 [![Docs Status](https://readthedocs.org/projects/shenscript/badge/?version=latest)](https://shenscript.readthedocs.io/en/latest/?badge=latest)
 [![npm](https://img.shields.io/npm/v/shen-script.svg)](https://www.npmjs.com/package/shen-script)
@@ -16,8 +16,9 @@ An implementation of the [Shen Language](http://www.shenlanguage.org) by [Mark T
   * Easy interop: JS can be called from Shen, Shen can be called from JS.
   * Production webpack bundle (current local build: \~833 KiB minified, \~113 KiB gzip compressed).
 
-The `1.1.0-rc.3` prerelease runs on community ShenOSKernel 43.4 (tag `shen-43.4`,
-commit `f34b307`). It carries
+Since `1.1.0-rc.3` the vendored kernel moved to community ShenOSKernel 43.7 (tag
+`shen-43.7`, commit `7b1d130`); the rc.3 prerelease runs on community ShenOSKernel
+43.4 (tag `shen-43.4`, commit `f34b307`). It carries
 the explicit AOT performance profiles for Yggdrasil/Ratatoskr output introduced in 1.1.0-rc.1. See [build contracts and measured profiles](docs/aot-release.md).
 Ordinary output keeps dynamic behavior; `--sealed`, `--tail-loops` and
 `--adaptive` are deliberate build choices. Adaptive execution can remove
@@ -33,7 +34,7 @@ Works in most modern browers (Chromium, Firefox, Safari and Edge).
 
 ## Installing
 
-**The published npm package [`shen-script`](https://www.npmjs.com/package/shen-script) (0.17.0, upstream) is library-only and stale**: it predates this fork, has no `bin` entry and ships no `bin/shen.js`, so `npm install -g shen-script` cannot produce a command-line Shen — and it carries an older kernel than the 43.1 snapshot vendored here.
+**The published npm package [`shen-script`](https://www.npmjs.com/package/shen-script) (0.17.0, upstream) is library-only and stale**: it predates this fork, has no `bin` entry and ships no `bin/shen.js`, so `npm install -g shen-script` cannot produce a command-line Shen — and it carries an older kernel than the 43.7 snapshot vendored here.
 
 For a working CLI, install from this repo:
 
@@ -47,7 +48,7 @@ or as a git dependency (`npm install github:pyrex41/ShenScript`), which also tri
 
 ## Building and Testing
 
-First, run `npm install` as you would with any other Node project. Then run the following scripts build and test the project. The kernel is vendored byte-for-byte under `kernel/` from the community **ShenOSKernel 43.2** release (tag `shen-43.2`, commit `e6947f507ebc`), including its precompiled standard library `kernel/klambda/stlib.kl`. See `kernel/klambda/PROVENANCE.md` for the tag, commit, checksum and lineage history. Run `npm run build-kernel` to render `lib/kernel.js` from a clean checkout — `npm install`'s `prepare` hook does this automatically when `lib/kernel.js` is missing. Steps after `render-kernel` won't work if the kernel hasn't been rendered.
+First, run `npm install` as you would with any other Node project. Then run the following scripts build and test the project. The kernel is vendored byte-for-byte under `kernel/` from the community **ShenOSKernel 43.7** release (tag `shen-43.7`, commit `7b1d1305a4ac`), including its precompiled standard library `kernel/klambda/stlib.kl`. See `kernel/klambda/PROVENANCE.md` for the tag, commit, checksum and lineage history. Run `npm run build-kernel` to render `lib/kernel.js` from a clean checkout — `npm install`'s `prepare` hook does this automatically when `lib/kernel.js` is missing. Steps after `render-kernel` won't work if the kernel hasn't been rendered.
 
 | Script                   | Description                                                                                              |
 |:-------------------------|:---------------------------------------------------------------------------------------------------------|
@@ -137,7 +138,7 @@ Measured 2026-06-12 on an Apple M4 (macOS 26.5.1) with Node v25.4.0, Bun 1.3.14,
 
 | Suite | Node | Deno | Bun |
 |:--|--:|--:|--:|
-| `test-kernel` (154 kernel certification tests) | measured after the 43.1 upgrade | measured after the 43.1 upgrade | measured after the 43.1 upgrade |
+| `test-kernel` (157 kernel certification tests on 43.7) | not re-measured | not re-measured | not re-measured |
 | `test-kernel-extensions` (8 tests) | 0.4 s | 0.5 s | 0.7 s |
 
 Before those optimizations the kernel suite ran 19.0 s / 18.4 s / 50.1 s (Bun 1.3.6) on the same machine — roughly 2× faster on Node/Deno and 2.5× on Bun. For reference, shen-lua under LuaJIT runs the equivalent certification suite in ~6 s.

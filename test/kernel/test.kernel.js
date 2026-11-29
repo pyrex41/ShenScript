@@ -57,10 +57,14 @@ const formatResult = (failures, ignored) =>
   defun('y-or-n?', _ => s`true`);
 
   console.log('- running test suite...');
+  let error = null;
   const measureRun = await measure(async () => {
     await evalKl([s`cd`, testsPath]);
-    await evalKl([s`load`, 'harness.shen']);
-    await evalKl([s`load`, 'kerneltests.shen']);
+    try {
+      await evalKl([s`load`, 'runme.shen']);
+    } catch (e) {
+      error = e;
+    }
   });
   // kerneltests.shen ends with (reset), zeroing the counters, so the final
   // globals are useless: the per-section "passed ... N" summary lines print the
@@ -73,11 +77,22 @@ const formatResult = (failures, ignored) =>
   const passed = final(/passed \.\.\. (\d+)/g);
   const failures = final(/failed \.\.\. (\d+)/g);
   const ignored = 0;
-  const expected = 154;
+  // 154 harness tests plus the 3 "StLib package syntax" ones, which run only
+  // when stlib is installed
+  const expected = 157;
+  // regressions/*.shen are outside the harness counters: each assertion prints
+  // an [OK] line and the first mismatch raises
+  const regressions = (outputLog.match(/^\[OK\]/gm) || []).length;
+  const expectedRegressions = 15;
+  const failed = error !== null || failures > ignored || passed !== expected || regressions !== expectedRegressions;
+  if (error !== null) {
+    console.error(error);
+  }
   console.log(`  passed: ${passed} (expected ${expected}), failed: ${failures}`);
+  console.log(`  regressions: ${regressions} (expected ${expectedRegressions})`);
   console.log(`  ran in ${formatDuration(measureRun.duration)}, ${formatResult(failures, ignored)}`);
 
-  if (failures > ignored || passed !== expected) {
+  if (failed) {
     if (dump) {
       console.log();
       console.log(outputLog);
@@ -89,9 +104,9 @@ const formatResult = (failures, ignored) =>
   }
 
   console.log();
-  console.log(formatGrid(['Test Suite', `${passed}/${expected} passed, ${failures} failed`, formatDuration(measureRun.duration)]));
+  console.log(formatGrid(['Test Suite', `${passed}/${expected} passed, ${failures} failed, ${regressions}/${expectedRegressions} regressions`, formatDuration(measureRun.duration)]));
 
-  if (failures > ignored || passed !== expected) {
+  if (failed) {
     process.exit(1);
   }
 })();

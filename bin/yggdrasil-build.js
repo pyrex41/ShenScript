@@ -120,11 +120,12 @@ if (manifest.user.length === 0) {
   console.error('manifest lists no user= files');
   process.exit(1);
 }
-if (!/^(?:42(?:\.|-|$)|43\.[1-4](?:\.|-|$))/.test(manifest['kernel-version'] || '')) {
-  console.warn(`warning: manifest kernel-version is ${manifest['kernel-version']}, this builder supports 42 and 43.1 through 43.4`);
+if (!/^(?:42(?:\.|-|$)|43\.[1-7](?:\.|-|$))/.test(manifest['kernel-version'] || '')) {
+  console.warn(`warning: manifest kernel-version is ${manifest['kernel-version']}, this builder supports 42 and 43.1 through 43.7`);
 }
-if (!['2', '4'].includes(manifest['manifest-version'])) {
-  console.warn(`warning: manifest-version is ${manifest['manifest-version']}, this builder understands versions 2 and 4`);
+if (!['2', '3', '4'].includes(manifest['manifest-version'])) {
+  console.error(`unsupported manifest-version ${manifest['manifest-version']}, this builder understands versions 2, 3 and 4`);
+  process.exit(1);
 }
 
 const needsEval = manifest['needs-eval'] === 'true';

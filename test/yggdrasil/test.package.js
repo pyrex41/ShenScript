@@ -71,5 +71,5 @@ for (const suite of ['kernel', 'extensions', 'benchmarks']) {
   const runner = path.join(out, 'installed-' + suite + '.mjs'); fs.writeFileSync(runner, code);
   run('installed-' + suite, process.execPath, [runner]);
 }
-fs.writeFileSync(path.join(out, 'identity.json'), JSON.stringify({ version: metadata.version, tarball: metadata.filename, sha256: createHash('sha256').update(fs.readFileSync(tarball)).digest('hex'), dependencies: installedVersions, benchmarkDependencies: versions, dependencyMode: fresh ? 'fresh' : 'locked', authenticatedApplications: !!positional[1], installedKernelSuites: { kernel: 154, extensions: 123, benchmarks: 29 } }, null, 2) + '\n');
+fs.writeFileSync(path.join(out, 'identity.json'), JSON.stringify({ version: metadata.version, tarball: metadata.filename, sha256: createHash('sha256').update(fs.readFileSync(tarball)).digest('hex'), dependencies: installedVersions, benchmarkDependencies: versions, dependencyMode: fresh ? 'fresh' : 'locked', authenticatedApplications: !!positional[1], installedKernelSuites: { kernel: 157, extensions: 239, benchmarks: 29 } }, null, 2) + '\n');
 console.log('PACKAGED_AOT PASS');

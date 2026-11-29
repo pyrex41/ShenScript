@@ -1,5 +1,5 @@
-// Vendor the unmodified community ShenOSKernel 43.4 release (Shen-Language/shen-sources,
-// tag shen-43.4). The download is authenticated before changing kernel/.
+// Vendor the unmodified community ShenOSKernel 43.7 release (Shen-Language/shen-sources,
+// tag shen-43.7). The download is authenticated before changing kernel/.
 // Preserve port provenance; regenerate KL and full-tree verification manifests.
 
 import crypto from 'node:crypto';
@@ -12,10 +12,10 @@ import { formatGrid } from './utils.js';
 
 const { kernelVersion, kernelPath, klPath } = config;
 
-const archiveSha256 = '15e7972e6bf0cd65d37c2eba85750b8839d2dbadda41027eae0c88e5017a2756';
-const folderName  = 'ShenOSKernel-43.4';
+const archiveSha256 = '55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487';
+const folderName  = 'ShenOSKernel-43.7';
 const archiveName = `${folderName}.tar.gz`;
-const archiveUrl  = `https://github.com/Shen-Language/shen-sources/releases/download/shen-43.4/${archiveName}`;
+const archiveUrl  = `https://github.com/Shen-Language/shen-sources/releases/download/shen-43.7/${archiveName}`;
 const preserved = ['PROVENANCE.md'];
 
 const vendor = async () => {
