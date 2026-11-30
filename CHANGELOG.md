@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0-rc.4 — prerelease
+
 - Add community ShenOSKernel 43.7 (tag `shen-43.7`, commit
   `7b1d1305a4acab575cffda344c6048b14b0e37c7`, archive sha256 `55911dd9...e487`) as
   the default kernel, keeping 43.4 selectable with the `SHEN_KERNEL` build
