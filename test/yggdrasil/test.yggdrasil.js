@@ -55,8 +55,8 @@ for (const { name, expected, linked } of fixtures) {
 }
 
 // ShenOSKernel 43.x emits manifest version 4. Keep the stage-2 builder's
-// compatibility contract explicit: current 43.1 through 43.7 manifests are accepted
-// without a stale-version warning, unrelated kernel versions only warn, and
+// compatibility contract explicit: certified manifests (43.1 through 43.4, 43.7) are
+// accepted without a stale-version warning, other kernel versions only warn, and
 // unknown manifest versions are rejected.
 {
   const source = path.join(root, 'test/yggdrasil/fixtures/fib');
@@ -76,7 +76,8 @@ for (const { name, expected, linked } of fixtures) {
     return { ...result, built: fs.existsSync(out) };
   };
   const supported = [
-    ...['43.1', '43.2', '43.3', '43.4', '43.5', '43.6', '43.7'].map(v => [4, v]),
+    ...['43.1', '43.2', '43.3', '43.4', '43.7'].map(v => [4, v]),
+    [3, '43.4'],
     [3, '43.7']
   ];
   for (const [format, version] of supported) {
@@ -89,12 +90,14 @@ for (const { name, expected, linked } of fixtures) {
     }
   }
 
-  const newer = build('newer-kernel', manifestFor(4, '99'));
-  if (newer.status !== 0 || !newer.stderr.includes('kernel-version') || !newer.built) {
-    console.error(`  FAIL - unknown kernel version should only warn: ${JSON.stringify(newer.stderr)}`);
-    failed = true;
-  } else {
-    console.log('  ok - unknown kernel version warns and still builds');
+  for (const version of ['43.5', '43.6', '99']) {
+    const other = build(`other-kernel-${version}`, manifestFor(4, version));
+    if (other.status !== 0 || !other.stderr.includes('kernel-version') || !other.built) {
+      console.error(`  FAIL - uncertified kernel ${version} should only warn: ${JSON.stringify(other.stderr)}`);
+      failed = true;
+    } else {
+      console.log(`  ok - uncertified kernel ${version} warns and still builds`);
+    }
   }
 
   for (const [name, text] of [
@@ -108,6 +111,20 @@ for (const { name, expected, linked } of fixtures) {
     } else {
       console.log(`  ok - ${name} manifest rejected`);
     }
+  }
+
+  // SHEN_KERNEL selects the kernel built into lib/kernel.js; the builder
+  // compiles the slice it is given and must not care.
+  fs.writeFileSync(manifestPath, manifestFor(4, '43.7'));
+  const selectedOut = path.join(outDir, 'manifest-unknown-selection.js');
+  const selected = spawnSync(process.execPath,
+    [path.join(root, 'bin/yggdrasil-build.js'), compatDir, selectedOut],
+    { encoding: 'utf8', env: { ...process.env, SHEN_KERNEL: '99' } });
+  if (selected.status !== 0 || !fs.existsSync(selectedOut)) {
+    console.error(`  FAIL - builder depends on SHEN_KERNEL: ${JSON.stringify(selected.stderr)}`);
+    failed = true;
+  } else {
+    console.log('  ok - builder ignores SHEN_KERNEL');
   }
   fs.rmSync(compatDir, { recursive: true, force: true });
 }

@@ -6,6 +6,7 @@ import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import config from '../../scripts/config.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const args = process.argv.slice(2), fresh = args.includes('--fresh-dependencies');
@@ -22,6 +23,7 @@ const run = (label, command, args, options = {}) => {
 const packed = run('pack', 'npm', ['pack', '--json', '--pack-destination', out]);
 const offset = packed.stdout.lastIndexOf('\n[');
 const metadata = JSON.parse(offset < 0 ? packed.stdout : packed.stdout.slice(offset + 1))[0];
+assert.ok(metadata.files.some(x => x.path === 'scripts/parse-kl.js'));
 assert.ok(metadata.files.some(x => x.path === 'scripts/parser.js'));
 assert.ok(metadata.files.some(x => x.path === 'scripts/config.js'));
 const tarball = path.join(out, metadata.filename), install = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'shenscript-package-')));
@@ -71,5 +73,5 @@ for (const suite of ['kernel', 'extensions', 'benchmarks']) {
   const runner = path.join(out, 'installed-' + suite + '.mjs'); fs.writeFileSync(runner, code);
   run('installed-' + suite, process.execPath, [runner]);
 }
-fs.writeFileSync(path.join(out, 'identity.json'), JSON.stringify({ version: metadata.version, tarball: metadata.filename, sha256: createHash('sha256').update(fs.readFileSync(tarball)).digest('hex'), dependencies: installedVersions, benchmarkDependencies: versions, dependencyMode: fresh ? 'fresh' : 'locked', authenticatedApplications: !!positional[1], installedKernelSuites: { kernel: 157, extensions: 239, benchmarks: 29 } }, null, 2) + '\n');
+fs.writeFileSync(path.join(out, 'identity.json'), JSON.stringify({ version: metadata.version, tarball: metadata.filename, sha256: createHash('sha256').update(fs.readFileSync(tarball)).digest('hex'), dependencies: installedVersions, benchmarkDependencies: versions, dependencyMode: fresh ? 'fresh' : 'locked', authenticatedApplications: !!positional[1], kernelVersion: config.kernelVersion, installedKernelSuites: { kernel: config.kernels[config.kernelVersion].tests, benchmarks: 29 } }, null, 2) + '\n');
 console.log('PACKAGED_AOT PASS');

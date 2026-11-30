@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PerformanceObserver } from 'node:perf_hooks';
+import config from '../../scripts/config.js';
 
 const [variant, app] = process.argv.slice(2);
 const root = path.resolve(variant);
@@ -61,7 +62,7 @@ const canonical = x => typeof x === 'symbol' ? Symbol.keyFor(x) : Array.isArray(
 console.log('READY');
 if (app === 'suite') {
   await stage('suite', async () => {
-    await call('cd', path.join(root, 'kernel/tests'));
+    await call('cd', path.join(root, config.testsPath));
     await call('load', 'harness.shen');
     await call('load', 'kerneltests.shen');
   });
@@ -73,7 +74,7 @@ if (app === 'suite') {
   await call('tc', s`-`); $.assign('*cf.effects*', null); $.assign('*hush*', s`true`);
   const file = app === 'interpreter' ? 'interpreter.shen' : 'c-minus.shen';
   await stage('load', async () => {
-    await call('load', path.join(root, 'kernel/tests', file));
+    await call('load', path.join(root, config.testsPath, file));
     await call('load', path.resolve('benchmarks/performance', `${app}-main.shen`));
   });
   const input = 'main () { int x; ' + Array.from({ length: 30 }, (_, i) => `x = (x + ${i + 1}); `).join('') + 'return x; };';

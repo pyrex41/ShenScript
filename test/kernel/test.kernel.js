@@ -9,7 +9,7 @@ import kernel from '../../lib/kernel.js';
 import scriptsConfig from '../../scripts/config.js';
 import { formatDuration, formatGrid, measure } from '../../scripts/utils.js';
 
-const { testsPath } = scriptsConfig;
+const { kernels, kernelVersion, testsPath } = scriptsConfig;
 
 const InStream = class {
   constructor(buf) {
@@ -50,13 +50,17 @@ const formatResult = (failures, ignored) =>
 
   console.log(`- creating kernel...`);
   const measureCreate = await measure(() => kernel($));
-  const { defun, evalKl, s } = measureCreate.result;
+  const { defun, evalKl, s, valueOf } = measureCreate.result;
+  if (valueOf('*version*') !== kernelVersion) {
+    console.error(`lib/kernel.js holds ${valueOf('*version*')}, not SHEN_KERNEL ${kernelVersion}; run \`npm run build-kernel\``);
+    process.exit(1);
+  }
   console.log(`  created in ${formatDuration(measureCreate.duration)}`);
 
   // the 41.2 harness asks "failed; continue?" interactively on failure
   defun('y-or-n?', _ => s`true`);
 
-  console.log('- running test suite...');
+  console.log(`- running ${kernelVersion} test suite...`);
   let error = null;
   const measureRun = await measure(async () => {
     await evalKl([s`cd`, testsPath]);
@@ -77,13 +81,10 @@ const formatResult = (failures, ignored) =>
   const passed = final(/passed \.\.\. (\d+)/g);
   const failures = final(/failed \.\.\. (\d+)/g);
   const ignored = 0;
-  // 154 harness tests plus the 3 "StLib package syntax" ones, which run only
-  // when stlib is installed
-  const expected = 157;
+  const { tests: expected, regressions: expectedRegressions } = kernels[kernelVersion];
   // regressions/*.shen are outside the harness counters: each assertion prints
   // an [OK] line and the first mismatch raises
   const regressions = (outputLog.match(/^\[OK\]/gm) || []).length;
-  const expectedRegressions = 15;
   const failed = error !== null || failures > ignored || passed !== expected || regressions !== expectedRegressions;
   if (error !== null) {
     console.error(error);

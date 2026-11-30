@@ -48,7 +48,7 @@ import lowerTail from '../lib/aot-tail.js';
 import lowerAdaptive, { pruneAdaptiveCalls } from '../lib/aot-adaptive.js';
 import platformConfig from '../lib/config.js';
 import overrides from '../lib/overrides.js';
-import { parseFile } from '../scripts/parser.js';
+import { parseFile } from '../scripts/parse-kl.js';
 import {
   Arrow, Block, Call, Const, Id, Let, Lets, Literal, NewObj, Program, Property, Return, Statement, generate
 } from '../lib/ast.js';
@@ -120,8 +120,8 @@ if (manifest.user.length === 0) {
   console.error('manifest lists no user= files');
   process.exit(1);
 }
-if (!/^(?:42(?:\.|-|$)|43\.[1-7](?:\.|-|$))/.test(manifest['kernel-version'] || '')) {
-  console.warn(`warning: manifest kernel-version is ${manifest['kernel-version']}, this builder supports 42 and 43.1 through 43.7`);
+if (!/^(?:42(?:\.|-|$)|43\.[12347](?:\.|-|$))/.test(manifest['kernel-version'] || '')) {
+  console.warn(`warning: manifest kernel-version is ${manifest['kernel-version']}, this builder supports 42 and 43.1 through 43.4 and 43.7`);
 }
 if (!['2', '3', '4'].includes(manifest['manifest-version'])) {
   console.error(`unsupported manifest-version ${manifest['manifest-version']}, this builder understands versions 2, 3 and 4`);

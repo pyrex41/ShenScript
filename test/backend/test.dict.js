@@ -2,6 +2,7 @@ import { equal, ok } from 'node:assert';
 import backend from '../../lib/backend.js';
 import kernel from '../../lib/kernel.js';
 import frontend from '../../lib/frontend.node.js';
+import scriptsConfig from '../../scripts/config.js';
 
 // lib/overrides.js replaces the whole dict.kl layer with a Map, so the 43.5
 // bucket rule (shen.dict-index) is never reached. Entries written on either side
@@ -11,6 +12,10 @@ describe('native dict and kernel property functions', () => {
   before(async () => { $ = await frontend(await kernel(backend())); });
 
   const run = async source => $.exec(source);
+
+  it('boots the selected kernel', async () => {
+    equal(scriptsConfig.kernelVersion, await run('(version)'));
+  });
 
   it('reads entries from the kernel get, arity and unput after native writes', async () => {
     equal(7, await run('(do (put dict-probe colour 7 (value *property-vector*)) (get dict-probe colour (value *property-vector*)))'));

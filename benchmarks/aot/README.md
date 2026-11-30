@@ -3,7 +3,7 @@
 These workloads execute emitted Yggdrasil/Ratatoskr artifacts. They are separate
 from the full-kernel load benchmarks in `../performance/`.
 
-- `parser`: upstream `kernel/tests/c-minus.shen`, unchanged, with an entry wrapper
+- `parser`: upstream `kernel/<version>/tests/c-minus.shen`, unchanged, with an entry wrapper
   and a corpus containing declarations/assignments and quoted strings. Validate
   complete ASTs. The grammar's `/n` escape means CR, not LF.
 - `rules`: a representative routing example, checking positive/negative queries

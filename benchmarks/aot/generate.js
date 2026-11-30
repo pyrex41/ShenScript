@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { createShen } from '../../lib/shen.node.js';
 import { stdStreamOptions } from '../../lib/streams.node.js';
 import { serialize } from './kl.js';
+import config from '../../scripts/config.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const names = ['parser', 'rules', 'lists', 'numerical'];
@@ -28,12 +29,12 @@ const run = (command, args, options = {}) => {
 };
 const exporterSource = run('git', ['-C', exporter, 'show', exporterCommit + ':yggdrasil.shen']).stdout;
 const namesKL = run('git', ['-C', exporter, 'ls-tree', '--name-only', exporterCommit, 'KLambda/']).stdout.trim().split('\n').filter(x => x.endsWith('.kl')).map(x => path.basename(x));
-const kernelManifest = new Map(fs.readFileSync(path.join(root, 'kernel/klambda/SHA256SUMS'), 'utf8').trim().split('\n').map(line => {
+const kernelManifest = new Map(fs.readFileSync(path.join(root, config.klPath, 'SHA256SUMS'), 'utf8').trim().split('\n').map(line => {
   const [hash, name] = line.split(/\s+/); return [name, hash];
 }));
 const files = {};
 for (const name of namesKL) {
-  const data = fs.readFileSync(path.join(root, 'kernel/klambda', name));
+  const data = fs.readFileSync(path.join(root, config.klPath, name));
   if (sha(data) !== kernelManifest.get(name)) throw new Error('Kernel checksum mismatch: ' + name);
   files['KLambda/' + name] = sha(data); fs.writeFileSync(path.join(stage, 'KLambda', name), data);
 }

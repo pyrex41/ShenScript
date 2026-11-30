@@ -7,8 +7,9 @@ import {
   generate
 } from '../lib/ast.js';
 import { formatDuration, formatGrid, measure } from './utils.js';
+import marker from './marker.js';
 
-console.log('- parsing kernel...');
+console.log(`- parsing kernel ${config.kernelVersion}...`);
 const measureParse = measure(parseKernel);
 console.log(`  parsed in ${formatDuration(measureParse.duration)}`);
 
@@ -44,7 +45,7 @@ const measureRender = measure(() => {
           Return(Id('$'))),
         true))]));
 });
-const syntax = measureRender.result;
+const syntax = `${marker(config.kernelVersion)}\n${measureRender.result}`;
 console.log(`  rendered in ${formatDuration(measureRender.duration)}, ${syntax.length} chars`);
 
 console.log('- writing file...');
