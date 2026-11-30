@@ -16,7 +16,7 @@ An implementation of the [Shen Language](http://www.shenlanguage.org) by [Mark T
   * Easy interop: JS can be called from Shen, Shen can be called from JS.
   * Production webpack bundle (current local build: \~833 KiB minified, \~113 KiB gzip compressed).
 
-Since `1.1.0-rc.3` the default kernel is community ShenOSKernel 43.7 (tag
+Since `1.1.0-rc.4` the default kernel is community ShenOSKernel 43.7 (tag
 `shen-43.7`, commit `7b1d130`), and 43.4 (tag `shen-43.4`, commit `f34b307`), the
 kernel of the rc.3 prerelease, remains selectable with `SHEN_KERNEL=43.4`. See
 [kernel versions](#kernel-versions). The prerelease carries
