@@ -83,7 +83,7 @@ const FileOutStream = class extends OutStream {
     throw new Error('update-lambda-table did not invalidate the lambda form on a zero-arity redefinition (42.0)');
   }
 
-  console.log('- running extension test suite...');
+  console.log(`- running ${valueOf('*version*')} extension test suite...`);
   let error = null;
   const measureRun = await measure(async () => {
     await evalKl([s`cd`, kernelPath]);

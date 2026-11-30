@@ -11,6 +11,9 @@ jobs:
     strategy:
       matrix:
         node-version: [20, 22, 24]
+        kernel: ['43.7', '43.4']
+    env:
+      SHEN_KERNEL: ${{ matrix.kernel }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +37,11 @@ jobs:
 
   bun:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        kernel: ['43.7', '43.4']
+    env:
+      SHEN_KERNEL: ${{ matrix.kernel }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +59,11 @@ jobs:
 
   deno:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        kernel: ['43.7', '43.4']
+    env:
+      SHEN_KERNEL: ${{ matrix.kernel }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -23,7 +23,7 @@
  (let ([sink (open-output-string)])
   (kl:set '*stoutput* sink) (kl:set '*hush* #f)
   (stage "suite" (lambda ()
-   (kl:cd (string-append root "/kernel/tests"))
+   (kl:cd (string-append root "/kernel/" (or (getenv "SHEN_KERNEL") "43.7") "/tests"))
    (kl:load "harness.shen") (kl:load "kerneltests.shen")))
   (let ([log (get-output-string sink)])
    (define (contains? part)
@@ -34,7 +34,7 @@
    (printf "COMPLETE_SUITE ~s\nPASS suite\n" log)))
  (exit 0))
 (stage "load" (lambda ()
- (kl:load (string-append root "/kernel/tests/" (if (equal? app "interpreter") "interpreter.shen" "c-minus.shen")))
+ (kl:load (string-append root "/kernel/" (or (getenv "SHEN_KERNEL") "43.7") "/tests/" (if (equal? app "interpreter") "interpreter.shen" "c-minus.shen")))
  (kl:load (string-append fixture "/" app "-main.shen"))))
 (define input
  (string-append "main () { int x; "

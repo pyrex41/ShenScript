@@ -1,5 +1,22 @@
 # Fork changelog
 
+## Unreleased
+
+- Add community ShenOSKernel 43.7 (tag `shen-43.7`, commit
+  `7b1d1305a4acab575cffda344c6048b14b0e37c7`, archive sha256 `55911dd9...e487`) as
+  the default kernel, keeping 43.4 selectable with the `SHEN_KERNEL` build
+  variable. Each release is vendored unmodified under `kernel/<version>/`
+  (previously `kernel/`). 43.7 brings the 43.5 dictionary and macro-expansion
+  fixes and namespace exports, the 43.6 pattern-matching fix, and the 43.7 stlib
+  exports with `read-data` and `eval-data`. The native dictionary keeps its
+  insertion-order traversal on both.
+- `yggdrasil-build` certifies 43.1 through 43.4 and 43.7 and still only warns on
+  other kernel versions. It now **fails** on a `manifest-version` other than 2, 3
+  or 4 (previously a warning; 3 was reported as unknown).
+- `test-kernel` runs the selected release's whole `tests/runme.shen`, including
+  the regression files, and CI runs on both kernels. Historical performance
+  records below and under `docs/` were not re-measured on 43.7.
+
 ## 1.1.0-rc.3 — prerelease
 
 - Move the vendored kernel to the community ShenOSKernel 43.4 release (tag

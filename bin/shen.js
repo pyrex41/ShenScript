@@ -3,7 +3,7 @@ import { createShen } from '../lib/shen.node.js';
 import { stdStreamOptions } from '../lib/streams.node.js';
 
 // runLauncher drives the kernel launcher extension
-// (kernel/klambda/extension-launcher.kl) so the CLI speaks the standard Shen
+// (kernel/<version>/klambda/extension-launcher.kl) so the CLI speaks the standard Shen
 // launcher protocol shared with shen-cl and shen-go: `shen repl`,
 // `shen script FILE ARGS...`, and `shen eval [-e EXPR] [-l FILE] [-q]
 // [-s KEY VALUE] [-r]`, plus --help and --version.

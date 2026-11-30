@@ -1,4 +1,5 @@
 import { createShen } from '../lib/shen.node.js';
+import scriptsConfig from '../scripts/config.js';
 
 const $ = await createShen();
 const result = await $.exec('(+ 1 1)');
@@ -12,8 +13,8 @@ const version = $.valueOf('*version*');
 const implementation = $.valueOf('*implementation*');
 const release = $.valueOf('*release*');
 
-if (version !== '43.4') {
-  console.error(`expected *version* 43.4, got ${version}`);
+if (version !== scriptsConfig.kernelVersion) {
+  console.error(`expected *version* ${scriptsConfig.kernelVersion}, got ${version}`);
   process.exit(1);
 }
 

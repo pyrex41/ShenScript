@@ -9,7 +9,7 @@ import kernel from '../../lib/kernel.js';
 import scriptsConfig from '../../scripts/config.js';
 import { formatDuration, formatGrid, measure } from '../../scripts/utils.js';
 
-const { testsPath } = scriptsConfig;
+const { kernels, kernelVersion, testsPath } = scriptsConfig;
 
 const InStream = class {
   constructor(buf) {
@@ -50,17 +50,25 @@ const formatResult = (failures, ignored) =>
 
   console.log(`- creating kernel...`);
   const measureCreate = await measure(() => kernel($));
-  const { defun, evalKl, s } = measureCreate.result;
+  const { defun, evalKl, s, valueOf } = measureCreate.result;
+  if (valueOf('*version*') !== kernelVersion) {
+    console.error(`lib/kernel.js holds ${valueOf('*version*')}, not SHEN_KERNEL ${kernelVersion}; run \`npm run build-kernel\``);
+    process.exit(1);
+  }
   console.log(`  created in ${formatDuration(measureCreate.duration)}`);
 
   // the 41.2 harness asks "failed; continue?" interactively on failure
   defun('y-or-n?', _ => s`true`);
 
-  console.log('- running test suite...');
+  console.log(`- running ${kernelVersion} test suite...`);
+  let error = null;
   const measureRun = await measure(async () => {
     await evalKl([s`cd`, testsPath]);
-    await evalKl([s`load`, 'harness.shen']);
-    await evalKl([s`load`, 'kerneltests.shen']);
+    try {
+      await evalKl([s`load`, 'runme.shen']);
+    } catch (e) {
+      error = e;
+    }
   });
   // kerneltests.shen ends with (reset), zeroing the counters, so the final
   // globals are useless: the per-section "passed ... N" summary lines print the
@@ -73,11 +81,19 @@ const formatResult = (failures, ignored) =>
   const passed = final(/passed \.\.\. (\d+)/g);
   const failures = final(/failed \.\.\. (\d+)/g);
   const ignored = 0;
-  const expected = 154;
+  const { tests: expected, regressions: expectedRegressions } = kernels[kernelVersion];
+  // regressions/*.shen are outside the harness counters: each assertion prints
+  // an [OK] line and the first mismatch raises
+  const regressions = (outputLog.match(/^\[OK\]/gm) || []).length;
+  const failed = error !== null || failures > ignored || passed !== expected || regressions !== expectedRegressions;
+  if (error !== null) {
+    console.error(error);
+  }
   console.log(`  passed: ${passed} (expected ${expected}), failed: ${failures}`);
+  console.log(`  regressions: ${regressions} (expected ${expectedRegressions})`);
   console.log(`  ran in ${formatDuration(measureRun.duration)}, ${formatResult(failures, ignored)}`);
 
-  if (failures > ignored || passed !== expected) {
+  if (failed) {
     if (dump) {
       console.log();
       console.log(outputLog);
@@ -89,9 +105,9 @@ const formatResult = (failures, ignored) =>
   }
 
   console.log();
-  console.log(formatGrid(['Test Suite', `${passed}/${expected} passed, ${failures} failed`, formatDuration(measureRun.duration)]));
+  console.log(formatGrid(['Test Suite', `${passed}/${expected} passed, ${failures} failed, ${regressions}/${expectedRegressions} regressions`, formatDuration(measureRun.duration)]));
 
-  if (failures > ignored || passed !== expected) {
+  if (failed) {
     process.exit(1);
   }
 })();
