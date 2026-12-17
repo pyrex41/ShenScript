@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.1.0-rc.6
+
+- Bifrost 0.12 can now stage a verified Shen kernel in a disposable clone, build and certify it, and run the port’s composed runtime probe. Successful upgrades advance the review baseline. Rechecking an installed release requires a clean diff. Use shen-compose 0.4.0. This release preserves the current kernel selection.
+- CI discovers vendored kernels for Node, Bun and Deno.
+
 ## 1.1.0-rc.5
 
 - Adds an optional Bifrost kernel composition profile with port-specific upgrade checks. Use Bifrost v0.11.0 and shen-compose 0.4.0. Kernel defaults and supported versions are unchanged. Reference checks do not certify native 43.9 support.
