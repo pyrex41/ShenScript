@@ -1,0 +1,28 @@
+{
+  "baseline": "43.7",
+  "digest": "55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487",
+  "stage": [
+    "python3",
+    "-B",
+    "port/bifrost/stage.py"
+  ],
+  "build": [
+    "sh",
+    "-ec",
+    "npm ci --ignore-scripts --no-fund --no-audit && npm run build-kernel"
+  ],
+  "certify": [
+    "sh",
+    "-ec",
+    "npm run verify-kernel && npm run test-kernel && npm run test-kernel-extensions"
+  ],
+  "probe": [
+    "node",
+    "bin/shen.js",
+    "script"
+  ],
+  "paths": [
+    "scripts/config.js",
+    "kernel"
+  ]
+}
