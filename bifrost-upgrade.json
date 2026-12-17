@@ -1,11 +1,5 @@
 {
   "baseline": "43.7",
-  "digest": "55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487",
-  "stage": [
-    "python3",
-    "-B",
-    "port/bifrost/stage.py"
-  ],
   "build": [
     "sh",
     "-ec",
@@ -16,13 +10,21 @@
     "-ec",
     "npm run verify-kernel && npm run test-kernel && node --stack-size=4096 test/kernel/test.extensions.js"
   ],
+  "digest": "55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487",
+  "paths": [
+    "scripts/config.js",
+    "kernel",
+    "bifrost-upgrade.json"
+  ],
   "probe": [
     "node",
     "bin/shen.js",
     "script"
   ],
-  "paths": [
-    "scripts/config.js",
-    "kernel"
+  "rolling": true,
+  "stage": [
+    "python3",
+    "-B",
+    "port/bifrost/stage.py"
   ]
 }
