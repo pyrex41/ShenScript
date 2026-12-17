@@ -14,7 +14,7 @@
   "certify": [
     "sh",
     "-ec",
-    "npm run verify-kernel && npm run test-kernel && npm run test-kernel-extensions"
+    "npm run verify-kernel && npm run test-kernel && node --stack-size=4096 test/kernel/test.extensions.js"
   ],
   "probe": [
     "node",
