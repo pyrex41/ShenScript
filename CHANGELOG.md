@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.0-rc.5
+
+- Adds an optional Bifrost kernel composition profile with port-specific upgrade checks. Use Bifrost v0.11.0 and shen-compose 0.4.0. Kernel defaults and supported versions are unchanged. Reference checks do not certify native 43.9 support.
+
 ## 1.1.0-rc.4 — prerelease
 
 - Add community ShenOSKernel 43.7 (tag `shen-43.7`, commit
